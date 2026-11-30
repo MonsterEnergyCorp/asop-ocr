@@ -10,6 +10,7 @@ from core.azure_storage.blob_storage_connection import *
 from core.config import config
 from core.db.connection import *
 from core.util import *
+from core.erp_fields import fill_missing_erp_fields
 import logging
 import copy
 import traceback
@@ -403,6 +404,10 @@ def excel_parsing_flow(file_id):
         except Exception as e:
             logging.info(f'EXCEL EXTRACTION ISSUE: {e}')
             failed_sheets.append(sheet_name)
+
+    # Every record gets the full v4 field list: values the parser found are kept, missing fields are "".
+    for record in final_output.values():
+        fill_missing_erp_fields(record)
 
     # Outside the sheet loop: a workbook with no usable sheet (or no sheets) must still reach HANA and ERP as Status 52.
     if not final_output:

@@ -7,6 +7,7 @@ import unicodedata
 from datetime import datetime
 
 from apps.csv_parser import mappings
+from core.erp_fields import fill_missing_erp_fields
 
 
 # ---------------------------------------------------------------------------------------------
@@ -216,13 +217,14 @@ def parse_csv_po(content, file_data=None):
     if not rows:
         raise ValueError("The CSV file does not contain any records.")
 
-    return {
+    # Every record gets the full v4 field list: values the parser found are kept, missing fields are "".
+    return fill_missing_erp_fields({
         "AsopNo": asop_no,
         "Podoctype": template.get("podoctype", mappings.PODOCTYPE),
         "AddField1": template.get("add_field1", mappings.ADD_FIELD1),
         "NavHeadToItem": build_line_items(rows, asop_no),
         "NavHeadtoMeta": [default_metadata(file_data, template, asop_no)],
-    }
+    })
 
 
 # old name, kept only so scripts written before the rename still run; use parse_csv_po

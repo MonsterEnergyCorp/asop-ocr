@@ -6,6 +6,7 @@ from unittest import mock
 
 BACKEND_PATH = Path(__file__).resolve().parents[1] / "code" / "backend"
 sys.path.insert(0, str(BACKEND_PATH))
+from core.erp_fields import ERP_HEADER_FIELDS
 from apps.csv_parser.csv_parse_handler import parse_latam_csv
 from apps.html_parser import mappings
 from apps.html_parser.html_parse_handler import decode_html_bytes, parse_latam_html
@@ -30,8 +31,8 @@ class LatamTemplateParserTests(unittest.TestCase):
             "sender_email": "sender@example.com"
         })
 
-        self.assertEqual({"AsopNo", "Podoctype", "AddField1", "NavHeadToItem", "NavHeadtoMeta"}, set(result))
-        self.assertEqual({
+        self.assertEqual(set(ERP_HEADER_FIELDS) | {"NavHeadToItem", "NavHeadtoMeta"}, set(result))
+        self.assertLessEqual({
             "AsopNo", "CsvNO", "OCRItemno", "MatDesc", "Quantity", "Material",
             "Uom", "DlvDate", "CustPo", "SoldTo", "ShipCity", "ShipTo"
         }, set(result["NavHeadToItem"][0]))

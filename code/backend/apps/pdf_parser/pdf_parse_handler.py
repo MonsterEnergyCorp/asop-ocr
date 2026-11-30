@@ -7,6 +7,7 @@ from core.config import config
 from core.azure_storage.blob_storage_connection import *
 from core.db.connection import *
 from core.util import *
+from core.erp_fields import fill_missing_erp_fields
 import logging
 
 
@@ -418,7 +419,8 @@ def pdf_parsing_flow(data):
         formatted_output = output_formatter(pdf_output)
         cleaned_output = output_filtering(formatted_output, region)
         hana_data = erp_data_fetch(connection, file_id)
-        erp_payload = metadata_formatter(hana_data, cleaned_output)
+        # Every record gets the full v4 field list: values the parser found are kept, missing fields are "".
+        erp_payload = fill_missing_erp_fields({"AsopNo": "0000000000", **metadata_formatter(hana_data, cleaned_output)})
         # Update the processed values in Hana DB
         logging.info("OCR output formatted: file_id=%s payload_keys=%s", file_id, sorted(erp_payload.keys()))
         ocr_update_values = update_processed_values(erp_payload, raw_output)

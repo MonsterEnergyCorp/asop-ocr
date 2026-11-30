@@ -513,7 +513,7 @@ regional_options[POS_ASOP] = {
     "asop_no": "0000000000",
     "record_fields": {"AddField1": "MASSPOSALL"},      # template indicator, set on the header
     "one_record_per_sheet": True,                      # all rows of the sheet are line items of one record
-    "item_no_fixed": "10",                             # every line carries OCRItemno 10, as in the agreed sample
+    # OCRItemno counts 10, 20, 30 ... per line (no item_no_fixed for this template)
     "date_fields": ["PODate", "DlvDate"],
     # column name (see label_key in the handler) -> ERP field
     "flat_columns": {
@@ -552,7 +552,7 @@ regional_options[POS_ASOP] = {
     "item_fields": [
         "AsopNo", "OCRItemno", "Material", "MaterialCC", "MatDesc", "Quantity", "QuantityCC", "Uom",
         "UnitPrice", "ExtPrice", "DlvDate", "Plant", "ItmCat", "IncoTerm", "ShippingCond",
-        "AddField1", "AddField2", "AddField3", "AddField4", "AddField5", "Size", "Pallet", "CustPo",
+        "AddField1", "AddField2", "AddField3", "AddField4", "AddField5", "Size1", "Pallet", "CustPo",
         "ShipTo", "SapPriceInd", "SalesDocType", "SalesOrg", "SoldTo", "PODate", "TemplateInd",
         "POSTotalCost", "MatTextInd", "ShipCity", "Payer", "DistChannel", "Division", "ShipName",
         "ShipStreet", "ShipHouse", "ShipStreet2", "ShipState", "ShipZip", "ShipCountry", "ShipInst",
@@ -577,7 +577,7 @@ regional_options[POS_ASOP_BRAZIL] = {
     "asop_no": "0000000000",
     "record_fields": {"AddField1": "MASSPOSBRAZIL"},   # template indicator, set on the header, not on items
     "one_record_per_sheet": True,                      # all rows of the sheet are line items of one record
-    "item_no_fixed": "10",                             # every line carries OCRItemno 10, as in the agreed sample
+    # OCRItemno counts 10, 20, 30 ... per line (no item_no_fixed for this template)
     "date_fields": ["PODate", "DlvDate"],
     "excel_serial_dates": True,                        # Request Delivery Date is stored as an Excel serial number
     "price_order_types": ["ZORP"],                     # UnitPrice is only sent for ZORP orders
@@ -618,7 +618,7 @@ regional_options[POS_ASOP_BRAZIL] = {
     "item_fields": [
         "AsopNo", "OCRItemno", "Material", "MaterialCC", "MatDesc", "Quantity", "QuantityCC", "Uom",
         "UnitPrice", "ExtPrice", "DlvDate", "Plant", "Storageloc", "ItmCat", "IncoTerm", "ShippingCond",
-        "AddField1", "AddField2", "AddField3", "AddField4", "AddField5", "Size", "Pallet", "CustPo",
+        "AddField1", "AddField2", "AddField3", "AddField4", "AddField5", "Pallet", "CustPo",
         "ShipTo", "SapPriceInd", "SalesDocType", "SalesOrg", "SoldTo", "PODate", "DistChannel", "Division",
         "InternalOrder", "CostCenter", "CFOPCode", "TaxLawICMS", "TaxLawIPI", "ISSTaxLaw", "COFINSTaxLaw",
         "PISTaxLaw", "AssetNumber", "SerialNumber", "SDTaxCode", "POItemNo",

@@ -6,6 +6,10 @@ from unittest import mock
 
 BACKEND_PATH = Path(__file__).resolve().parents[1] / "code" / "backend"
 sys.path.insert(0, str(BACKEND_PATH))
+from core.erp_fields import ERP_HEADER_FIELDS
+
+# the CSV item keys this parser always filled; the v4 fields are checked separately
+CSV_ITEM_KEYS = ("AsopNo", "CsvNO", "OCRItemno", "MatDesc", "Quantity", "Material", "Uom", "DlvDate", "CustPo", "SoldTo", "ShipCity", "ShipTo")
 from apps.csv_parser import mappings
 from apps.csv_parser.csv_parse_handler import (
     build_erp_payload,
@@ -26,7 +30,7 @@ class CsvParserTests(unittest.TestCase):
     def test_loginsa_sample_uses_latam_template(self):
         result = parse_csv_po(LOGINSA_FILE.read_bytes(), {**FILE_DATA, "file_name": LOGINSA_FILE.name})
 
-        self.assertEqual({"AsopNo", "Podoctype", "AddField1", "NavHeadToItem", "NavHeadtoMeta"}, set(result))
+        self.assertEqual(set(ERP_HEADER_FIELDS) | {"NavHeadToItem", "NavHeadtoMeta"}, set(result))
         self.assertEqual("0000000000", result["AsopNo"])
         self.assertEqual("MASSCREATION", result["AddField1"])
         items = result["NavHeadToItem"]
@@ -36,13 +40,13 @@ class CsvParserTests(unittest.TestCase):
             "Quantity": "320", "Material": "109363", "Uom": "CAJA", "DlvDate": "2026-07-22", "CustPo": "93281000-K",
             "SoldTo": "COCA COLA EMBONOR S.A.;ELABORACION BEBIDAS NO ALCOHOLICAS;ARICA;AVENIDA SANTA MARIA 2654",
             "ShipCity": "CONCON", "ShipTo": "CAMINO INTERNACIONAL 13255",
-        }, items[0])
+        }, {k: items[0][k] for k in CSV_ITEM_KEYS})
         self.assertEqual({
             "AsopNo": "0000000000", "CsvNO": "52;5;4", "OCRItemno": "90", "MatDesc": "MONS PIPELINE X06 LA473",
             "Quantity": "720", "Material": "116363", "Uom": "CAJA", "DlvDate": "2026-07-24", "CustPo": "93281000-K",
             "SoldTo": "COCA COLA EMBONOR S.A.;ELABORACION BEBIDAS NO ALCOHOLICAS;ARICA;AVENIDA SANTA MARIA 2654",
             "ShipCity": "TEMUCO", "ShipTo": "AVENIDA MANUEL RECABARREN 02850",
-        }, items[-1])
+        }, {k: items[-1][k] for k in CSV_ITEM_KEYS})
         self.assertEqual("93281000-K", po_numbers_of({"MASSCREATION": result}))
         meta = result["NavHeadtoMeta"][0]
         self.assertEqual(f"{LOGINSA_FILE.name}.eml", meta["FileName"])

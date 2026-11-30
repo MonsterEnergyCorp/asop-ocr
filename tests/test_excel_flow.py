@@ -6,6 +6,7 @@ from unittest import mock
 
 BACKEND_PATH = Path(__file__).resolve().parents[1] / "code" / "backend"
 sys.path.insert(0, str(BACKEND_PATH))
+from core.erp_fields import ERP_HEADER_FIELDS, ERP_ITEM_FIELDS
 
 
 class _AnyConfig:
@@ -179,11 +180,14 @@ class CambodiaKitTemplateTests(unittest.TestCase):
             "ShipAddress": "CAMBODIA BEVERAGE COMPANY LTD National Road 5,287 Phum Mittapheap,Phnom Penh Kingdom of Cambodia",
         }, {k: record[k] for k in ["SoldTo", "ShipTo", "BillTo", "IncoTerm", "IncoTerm2", "SalesOrg", "SalesDocType",
                                    "ItemCat", "Currency", "ShippingCond", "PODate", "ShipName", "ShipAddress"]})
-        self.assertNotIn("BillAddress", record)
-        self.assertEqual([{
+        self.assertEqual("", record["BillAddress"])  # not filled by this template: present and blank
+        self.assertEqual(1, len(record["NavHeadToItem"]))
+        item = record["NavHeadToItem"][0]
+        self.assertEqual({
             "Material": "121175", "Quantity": "36", "MatDesc": "KIT FURY GOLD STRIKE KH 6UN V2",
             "DlvDate": "2026-08-15", "CustPo": "4502325902", "AsopNo": "0000000000", "OCRItemno": "10", "Uom": "",
-        }], record["NavHeadToItem"])
+        }, {k: item[k] for k in ["Material", "Quantity", "MatDesc", "DlvDate", "CustPo", "AsopNo", "OCRItemno", "Uom"]})
+        self.assertTrue(set(ERP_ITEM_FIELDS) <= set(item))  # every v4 item field is present, blank where not filled
 
         stored = re.match(r"\"erp_request_payload\" = '(.*)' , \"po_numbers\" = '(.*)'$", _hana_pushes[0], re.S)
         self.assertEqual("1003940", json.loads(stored.group(1))["4502325902"]["SoldTo"])
@@ -234,7 +238,7 @@ class PosAsopMassOrderTests(unittest.TestCase):
 
         self.assertEqual({"R2938274"}, set(result))  # one record for the sheet, every row is a line item
         record = result["R2938274"]
-        self.assertEqual(["10", "10"], [i["OCRItemno"] for i in record["NavHeadToItem"]])
+        self.assertEqual(["10", "20"], [i["OCRItemno"] for i in record["NavHeadToItem"]])
         self.assertEqual({"AsopNo": "0000000000", "Region": "EMEA", "AddField1": "MASSPOSALL", "Podoctype": "EXCEL"},
                          {k: record[k] for k in ["AsopNo", "Region", "AddField1", "Podoctype"]})
         item = record["NavHeadToItem"][0]
@@ -248,15 +252,11 @@ class PosAsopMassOrderTests(unittest.TestCase):
                                  "ShippingCond", "CustPo", "ShipTo", "SalesDocType", "SalesOrg", "SoldTo",
                                  "DlvDate", "PODate", "Payer", "CostCenter", "UnitPrice", "Currency",
                                  "ShipCity", "ShipZip", "ShipInst"]})
-        self.assertEqual(
-            ["AsopNo", "OCRItemno", "Material", "MaterialCC", "MatDesc", "Quantity", "QuantityCC", "Uom",
-             "UnitPrice", "ExtPrice", "DlvDate", "Plant", "ItmCat", "IncoTerm", "ShippingCond", "AddField1",
-             "AddField2", "AddField3", "AddField4", "AddField5", "Size", "Pallet", "CustPo", "ShipTo",
-             "SapPriceInd", "SalesDocType", "SalesOrg", "SoldTo", "PODate", "TemplateInd", "POSTotalCost",
-             "MatTextInd", "ShipCity", "Payer", "DistChannel", "Division", "ShipName", "ShipStreet", "ShipHouse",
-             "ShipStreet2", "ShipState", "ShipZip", "ShipCountry", "ShipInst", "Currency", "InternalOrder",
-             "CostCenter", "POItemNo"],
-            list(item.keys()))
+        # every v4 item field is present; the fields this template fills keep their values
+        self.assertTrue(set(ERP_ITEM_FIELDS) <= set(item))
+        self.assertEqual("", item["Size1"])
+        self.assertEqual("", item["CustPOSuffix"])
+        self.assertEqual("", item["IncoTerm2"])
         second = record["NavHeadToItem"][1]
         self.assertEqual("", second["IncoTerm"])
         self.assertEqual("107310", second["Material"])
@@ -309,21 +309,14 @@ class PosAsopMassOrderBrazilTests(unittest.TestCase):
         result = self._parse(self._workbook_bytes())
         self.assertEqual({"R2938274"}, set(result))  # one record for the sheet, every row is a line item
         record = result["R2938274"]
-        self.assertEqual(["10", "10"], [i["OCRItemno"] for i in record["NavHeadToItem"]])
-        self.assertEqual(
-            ["AsopNo", "Region", "AddField1", "Podoctype", "NavHeadToItem", "NavHeadtoMeta"], list(record.keys()))
+        self.assertEqual(["10", "20"], [i["OCRItemno"] for i in record["NavHeadToItem"]])
+        self.assertEqual(set(ERP_HEADER_FIELDS) | {"NavHeadToItem", "NavHeadtoMeta"}, set(record))
         self.assertEqual({"AsopNo": "0000000000", "Region": "EMEA", "AddField1": "MASSPOSBRAZIL", "Podoctype": "EXCEL"},
                          {k: record[k] for k in ["AsopNo", "Region", "AddField1", "Podoctype"]})
         item = record["NavHeadToItem"][0]
         self.assertEqual("", item["AddField1"])  # the indicator is on the header only
-        self.assertEqual([
-            "AsopNo", "OCRItemno", "Material", "MaterialCC", "MatDesc", "Quantity", "QuantityCC", "Uom",
-            "UnitPrice", "ExtPrice", "DlvDate", "Plant", "Storageloc", "ItmCat", "IncoTerm", "ShippingCond", "AddField1",
-            "AddField2", "AddField3", "AddField4", "AddField5", "Size", "Pallet", "CustPo", "ShipTo",
-            "SapPriceInd", "SalesDocType", "SalesOrg", "SoldTo", "PODate", "DistChannel", "Division",
-            "InternalOrder", "CostCenter", "CFOPCode", "TaxLawICMS", "TaxLawIPI", "ISSTaxLaw", "COFINSTaxLaw",
-            "PISTaxLaw", "AssetNumber", "SerialNumber", "SDTaxCode", "POItemNo",
-        ], list(item.keys()))
+        self.assertTrue(set(ERP_ITEM_FIELDS) <= set(item))  # every v4 item field is present
+        self.assertTrue({"Storageloc", "CFOPCode", "TaxLawICMS", "AssetNumber", "SerialNumber"} <= set(item))
         self.assertEqual({
             "OCRItemno": "10", "Material": "181016", "Quantity": "7", "Uom": "CS", "Plant": "1000", "Storageloc": "1000",
             "ItmCat": "ZBAS", "IncoTerm": "CIF", "ShippingCond": "04", "CustPo": "R2938274", "ShipTo": "4023350",
