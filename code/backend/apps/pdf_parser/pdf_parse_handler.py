@@ -386,7 +386,12 @@ def get_schema_id(region):
         schema_id = config.emea_pdf_schema_id
     elif region == "LATAM":
         schema_id = config.latam_pdf_schema_id
-    return schema_id               
+    elif region in ("APAC", "BRAZIL"):
+        # temporary: no APAC/BRAZIL schema yet, reuse LATAM until one is created
+        schema_id = config.latam_pdf_schema_id
+    else:
+        raise ValueError(f"No PDF schema configured for region '{region}'")
+    return schema_id
 
 
 def pdf_parsing_flow(data):
