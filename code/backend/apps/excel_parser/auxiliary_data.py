@@ -118,6 +118,8 @@ data_mapping = {
     'MaterialNumber': 'Material',
     'Qty': 'Quantity',
     'ITEMNUMBER': 'Material',
+    'TOTAL#OFUNITS': 'Quantity',  # LATAM kit order form: total units column (spaces removed)
+    'SOLDTO': 'SoldTo',  # LATAM kit order form: sold-to number label (no '#')
     'QUANTITY': 'Quantity',
     "LoopID": "TemplateInd",
     "Amount/Price": "UnitPrice",
@@ -271,6 +273,7 @@ keys = ['DELIVERYCONTACT-EMAIL*',
  'Address:',
  'SalesOrg',
  'ITEMNUMBER',
+ 'TOTAL#OFUNITS',
  'QUANTITY',
  'TOTALPRICE',
  'LoopID',
@@ -320,6 +323,7 @@ tabular_keys = {
 }
 
 directional_biases = {'EA.': 'below',
+ 'ITEMNUMBER': 'below',  # item numbers sit under the ITEM NUMBER header; do not read the QTY/TOTAL headers beside it
  '(FullTimeRemoteEmployeesOnly)ShippingAddress:': 'right',
  '*REQUESTEDDELIVERYDATE(DeliveredbyMEC)': 'below',
  '*SHIPTO/PICKUPADDRESS': 'below',
@@ -421,6 +425,11 @@ regional_options = {
         "keep_line_spacing": True,  # address text kept as written in the cell
         "header_fields": {"SoldTo": "", "SalesOrg": "", "SalesDocType": ""},
     },
+    # LATAM kit order form: the expected ERP payload has no unit (Uom) on the item line
+    "LATAM_KIT_ORDER": {
+        "omit_uom": True,
+        "header_fields": {"Podoctype": "EXCEL", "Region": "LATAM"},
+    },
 }
 
 # 5. Template recognition. The region on a file comes from the mailbox/blob folder (us / emea / latam),
@@ -435,6 +444,10 @@ template_region_markers = {
     # Chile Andina FG order form: BILL TO / SHIP TO without colons, no Sold-To label
     "CHILE_ANDINA": [
         ["BILLTO", "SHIPTO", "TypeofProduct", "Cases/Pallet"],
+    ],
+    # LATAM kit order form (ITEM NUMBER / QTY OF KITS / TOTAL # OF UNITS)
+    "LATAM_KIT_ORDER": [
+        ["QTYOFKITS", "TOTAL#OFUNITS"],
     ],
 }
 
