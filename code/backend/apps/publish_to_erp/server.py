@@ -12,7 +12,9 @@ env = config.env
 
 def init_routers(app_: FastAPI) -> None:
     @app_.post(f"/{env}/ocr/erp-push")
-    async def erp_push(data: dict):
+    # plain def (not async): publish_to_erp makes blocking SAP/HANA/Blob calls, so FastAPI runs it in a
+    # worker thread and the health check keeps answering; otherwise the liveness probe kills the pod
+    def erp_push(data: dict):
         logging.info(f"ERP push request received for file_id {data.get('file_id')}")
         result = publish_to_erp(data)
         return {"message": "File pushed", "data": result}
