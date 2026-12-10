@@ -142,6 +142,8 @@ def process_tabular_data(tabular_data, po_key, region):
             line_count += 10
             i["OCRItemno"] = str(line_count)
             i["Uom"] = i.get("Uom") if i.get("Uom") else default_uom
+            if region_options.get("omit_uom"):
+                i.pop("Uom", None)
             i = region_specific_tabular_transforms(region,i)
             if region_options.get("quantity_thousands"):
                 i["Quantity"] = to_thousands(i.get("Quantity"))
